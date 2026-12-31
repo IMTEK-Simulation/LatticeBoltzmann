@@ -152,27 +152,32 @@ def stream(f_ikl):
     for i in range(1, 9):
         f_ikl[i] = np.roll(f_ikl[i], c_ic[i], axis=(0, 1))
 
-### Initialize probability distribution with a shear wave
+def main():
+    ### Initialize probability distribution with a shear wave
 
-x_k = np.arange(nx)
-wavevector = 2*np.pi/nx
-uy_k = np.sin(wavevector*x_k, dtype=dtype)
+    x_k = np.arange(nx)
+    wavevector = 2*np.pi/nx
+    uy_k = np.sin(wavevector*x_k, dtype=dtype)
 
-f_ikl = equilibrium(np.ones((nx, ny), dtype=dtype),
-                    np.zeros_like(uy_k).reshape((nx, 1)),
-                    uy_k.reshape((nx, 1)))
+    f_ikl = equilibrium(np.ones((nx, ny), dtype=dtype),
+                        np.zeros_like(uy_k).reshape((nx, 1)),
+                        uy_k.reshape((nx, 1)))
 
-### Main loop
+    ### Main loop
 
-steps = np.arange(nsteps)
-ampl = []
+    steps = np.arange(nsteps)
+    ampl = []
 
-for i in steps:
-    stream(f_ikl)
-    rho_kl, ux_kl, uy_kl = collide(f_ikl, omega)
-    # Fourier analysis
-    ampl += [(uy_kl[:, ny//2]*uy_k).sum() * 2/nx]
+    for i in steps:
+        stream(f_ikl)
+        rho_kl, ux_kl, uy_kl = collide(f_ikl, omega)
+        # Fourier analysis
+        ampl += [(uy_kl[:, ny//2]*uy_k).sum() * 2/nx]
 
-### Write results
+    ### Write results
 
-np.savetxt('amplitudes_opt1.out', ampl)
+    np.savetxt('amplitudes_opt1.out', ampl)
+
+
+if __name__ == "__main__":
+    main()
